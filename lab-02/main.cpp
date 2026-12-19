@@ -1,68 +1,59 @@
+#include "batter.hpp"
 #include "ingredient.hpp"
-#include <windows.h>
+
 #include <iostream>
 
 int main()
 {
-    SetConsoleOutputCP(65001);
-    SetConsoleCP(65001);
-    std::cout << "=== 1. Статическая инициализация ===" << std::endl;
+    std::cout << "=== 1. Статическая инициализация и композиция ===\n";
     {
-        kitchen::Ingredient flour("Мука", 500.0, "г");
-        std::cout << "Ингредиент: " << flour.GetName()
-                  << ", количество: " << flour.GetAmount()
-                  << " " << flour.GetUnit() << std::endl;
+        kitchen::Batter batter("Основное тесто", 500.0, 400.0, 3.0);
+        batter.Mix();
+        batter.HeatTo(190.0);
+        batter.UseForOnePancake(); // корректно
+        batter.UseForOnePancake(); // ещё раз
 
-        flour.Add(100.0);
-        std::cout << "После Add(100): " << flour.GetAmount() << " " << flour.GetUnit() << std::endl;
-
-        flour.Consume(150.0);
-        std::cout << "После Consume(150): " << flour.GetAmount() << " " << flour.GetUnit() << std::endl;
-
-        // Проверка правила: попытка израсходовать больше, чем есть
-        flour.Consume(1000.0);
-        std::cout << "После неудачного Consume(1000): " << flour.GetAmount() << " " << flour.GetUnit() << std::endl;
-
-        // Проверка правила: добавить отрицательное количество
-        flour.Add(-50.0);
-        std::cout << "После Add(-50): " << flour.GetAmount() << " " << flour.GetUnit() << std::endl;
+        // Проверка правила: низкая температура
+        batter.HeatTo(100.0);
+        batter.UseForOnePancake(); // отказ
     }
-    std::cout << "--- Блок завершён: ингредиент уничтожен ---\n\n";
+    std::cout << "--- Блок завершён: тесто и все ингредиенты уничтожены ---\n\n";
 
-    std::cout << "=== 2. Динамическая инициализация, указатель и ссылка ===" << std::endl;
-    kitchen::Ingredient* milk = new kitchen::Ingredient("Молоко", 200.0, "мл");
+    std::cout << "=== 2. Динамическая инициализация, ссылка и указатель ===\n";
+    kitchen::Batter* externalBatter = new kitchen::Batter("Внешнее тесто", 300.0, 250.0, 2.0);
+    externalBatter->HeatTo(185.0);
 
-    kitchen::Ingredient& refMilk = *milk; // ссылка
-    kitchen::Ingredient* ptrMilk = milk;  // указатель
+    kitchen::Batter& refBatter = *externalBatter; // ссылка
+    kitchen::Batter* ptrBatter = externalBatter;  // указатель
 
-    refMilk.Consume(50.0);
-    ptrMilk->Add(30.0);
-    std::cout << "Молоко: " << ptrMilk->GetAmount() << " " << ptrMilk->GetUnit() << std::endl;
+    refBatter.Mix();
+    ptrBatter->UseForOnePancake();
+    std::cout << "Молока осталось: " << externalBatter->GetMilkAmount() << " мл\n";
 
-    delete milk;
-    milk = nullptr;
+    delete externalBatter;
+    externalBatter = nullptr;
 
-    std::cout << "\n=== 3. Динамический массив объектов (new Ingredient[2]) ===" << std::endl;
+    std::cout << "\n=== 3. Динамический массив объектов (new Batter[2]) ===\n";
     {
-        kitchen::Ingredient* batch = new kitchen::Ingredient[2];
-        batch[0].Add(10.0);
-        batch[1].Add(20.0);
-        std::cout << "batch[0]: " << batch[0].GetAmount()
-                  << ", batch[1]: " << batch[1].GetAmount() << std::endl;
+        kitchen::Batter* batch = new kitchen::Batter[2];
+        batch[0].HeatTo(190.0);
+        batch[0].UseForOnePancake();
+        batch[1].HeatTo(180.0);
+        batch[1].UseForOnePancake();
         delete[] batch;
         batch = nullptr;
     }
 
-    std::cout << "\n=== 4. Массив динамических объектов (new Ingredient*[2]) ===" << std::endl;
+    std::cout << "\n=== 4. Массив динамических объектов (new Batter*[2]) ===\n";
     {
-        kitchen::Ingredient** shelf = new kitchen::Ingredient*[2];
-        shelf[0] = new kitchen::Ingredient("Сахар", 100.0, "г");
-        shelf[1] = new kitchen::Ingredient("Соль", 50.0, "г");
+        kitchen::Batter** shelf = new kitchen::Batter*[2];
+        shelf[0] = new kitchen::Batter("Тесто 1", 200.0, 150.0, 1.0);
+        shelf[1] = new kitchen::Batter("Тесто 2", 150.0, 100.0, 1.0);
 
-        shelf[0]->Consume(10.0);
-        shelf[1]->Add(5.0);
-        std::cout << "Сахар: " << shelf[0]->GetAmount()
-                  << ", Соль: " << shelf[1]->GetAmount() << std::endl;
+        shelf[0]->HeatTo(190.0);
+        shelf[0]->UseForOnePancake();
+        shelf[1]->HeatTo(180.0);
+        shelf[1]->UseForOnePancake();
 
         delete shelf[0];
         delete shelf[1];
@@ -70,6 +61,6 @@ int main()
         shelf = nullptr;
     }
 
-    std::cout << "\n=== Программа завершена ===" << std::endl;
+    std::cout << "\n=== Программа завершена ===\n";
     return 0;
 }
