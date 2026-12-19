@@ -1,3 +1,4 @@
+#include "automat.hpp"
 #include "batter.hpp"
 #include "ingredient.hpp"
 
@@ -10,16 +11,16 @@ int main()
         kitchen::Batter batter("Основное тесто", 500.0, 400.0, 3.0);
         batter.Mix();
         batter.HeatTo(190.0);
-        batter.UseForOnePancake(); // корректно
-        batter.UseForOnePancake(); // ещё раз
+        batter.UseForOnePancake();
+        batter.UseForOnePancake();
 
         // Проверка правила: низкая температура
         batter.HeatTo(100.0);
         batter.UseForOnePancake(); // отказ
     }
-    std::cout << "--- Блок завершён: тесто и все ингредиенты уничтожены ---\n\n";
+    std::cout << "--- Блок завершён: тесто и ингредиенты уничтожены (композиция) ---\n\n";
 
-    std::cout << "=== 2. Динамическая инициализация, ссылка и указатель ===\n";
+    std::cout << "=== 2. Агрегация, динамика, ссылка и указатель ===\n";
     kitchen::Batter* externalBatter = new kitchen::Batter("Внешнее тесто", 300.0, 250.0, 2.0);
     externalBatter->HeatTo(185.0);
 
@@ -28,6 +29,19 @@ int main()
 
     refBatter.Mix();
     ptrBatter->UseForOnePancake();
+    std::cout << "Молока осталось: " << externalBatter->GetMilkAmount() << " мл\n";
+
+    {
+        kitchen::BlinnayaAutomat automat("A-01", externalBatter);
+        automat.Diagnose();
+        automat.CookPancake(); // корректно
+        automat.CookPancake(); // ещё раз
+
+        externalBatter->HeatTo(100.0); // нарушение правила
+        automat.CookPancake();         // отказ
+    }
+    std::cout << "--- Автомат уничтожен, внешнее тесто ещё живо (агрегация) ---\n";
+    externalBatter->Mix(); // доказываем, что объект жив
     std::cout << "Молока осталось: " << externalBatter->GetMilkAmount() << " мл\n";
 
     delete externalBatter;
